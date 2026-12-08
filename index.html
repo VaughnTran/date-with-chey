@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chey, a Question</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: romantic, hushed, a little playful - an engraved invitation found in the snow.
+   IDEA: a winter wonderland at night; a sealed envelope under real glass Christmas lights.
+   PICTURE: the wax-sealed envelope, then an ivory card with mistletoe corners, then a gilded ticket.
+   COLOUR and TYPE: midnight #0a1430 to frost blue, ivory #fbf6ec, gold #d9b45a, berry red #a3182f; Great Vibes + Cormorant Garamond.
+   LAYOUT: lights across the top, snowy hills below, one centred column. */
+:root{color-scheme:dark;--night:#0a1430;--night2:#152657;--ink:#f4f1ea;--soft:#c9d4ec;--ivory:#fbf6ec;--cardink:#2b2230;--gold:#d9b45a;--gold2:#f3dc9a;--berry:#a3182f}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:linear-gradient(180deg,#060d24 0%,var(--night) 35%,var(--night2) 75%,#2a3f78 100%) fixed;background-color:var(--night);color:var(--ink);font:19px/1.55 "Cormorant Garamond",Georgia,serif;overflow-x:clip;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#sky,#snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:20}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<style>
+.aurora{position:fixed;inset:-10% -20% auto;height:60vh;pointer-events:none;filter:blur(40px);opacity:.45;background:radial-gradient(40% 50% at 30% 40%,rgba(90,220,200,.5),transparent 70%),radial-gradient(35% 45% at 70% 30%,rgba(150,120,255,.45),transparent 70%),radial-gradient(30% 40% at 50% 60%,rgba(120,200,255,.35),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(6%) translateY(3%) scale(1.08)}}
+.hills{position:fixed;left:0;right:0;bottom:0;height:30vh;pointer-events:none}
+.hills svg{width:100%;height:100%;display:block}
+</style>
+<div class="aurora" aria-hidden="true"></div>
+<div class="hills" aria-hidden="true">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d6f2"/><stop offset="1" stop-color="#6f86bd"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3fc"/><stop offset="1" stop-color="#a9bbe0"/></linearGradient>
+      <g id="pine"><path d="M0 0 L-16 34 H-7 L-22 64 H-9 L-28 98 H28 L9 64 H22 L7 34 H16 Z" fill="#14244a"/><path d="M0 0 L-9 20 H0 Z M-7 34 L-15 50 H-4 Z M-9 64 L-20 84 H-6 Z" fill="#e8eef9" opacity=".75"/></g>
+    </defs>
+    <use href="#pine" transform="translate(110 120) scale(.9)"/><use href="#pine" transform="translate(170 140) scale(.65)"/>
+    <use href="#pine" transform="translate(1040 105) scale(1)"/><use href="#pine" transform="translate(1100 135) scale(.7)"/><use href="#pine" transform="translate(980 145) scale(.55)"/>
+    <path d="M0 190 C 200 120, 380 170, 600 150 S 980 110, 1200 170 V300 H0 Z" fill="url(#h1)" opacity=".55"/>
+    <path d="M0 240 C 260 190, 460 250, 720 215 S 1050 200, 1200 230 V300 H0 Z" fill="url(#h2)"/>
+  </svg>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+.lights{position:relative;z-index:4;height:96px}
+.lights svg{width:100%;height:100%;display:block;overflow:visible}
+.bulb{cursor:pointer}
+.halo{animation:flicker 3.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.85}45%{opacity:.55}50%{opacity:.9}70%{opacity:.7}}
+</style>
+<div class="lights"><svg id="lights" aria-label="A string of Christmas lights; tap a bulb to change its colour"></svg></div>
+
+<style>
+main{position:relative;z-index:3;max-width:620px;margin:0 auto;padding:0 18px 18vh;text-align:center}
+.step{display:none}
+.step.on{display:block;animation:rise .9s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(4px)}}
+.script{font-family:"Great Vibes",cursive;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--soft);margin:8px auto 0;max-width:30em;font-style:italic}
+</style>
+<main>
+
+<!-- step 1: sealed envelope -->
+<style>
+.hello{font-size:clamp(46px,11vw,64px);color:var(--gold2);text-shadow:0 0 22px rgba(243,220,154,.35)}
+.env{display:block;margin:26px auto 4px;background:none;border:0;padding:0;width:min(320px,82vw);aspect-ratio:1.45/1;position:relative;filter:drop-shadow(0 18px 30px rgba(0,0,10,.5));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.env svg{width:100%;height:100%;overflow:visible}
+.env .flap{transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.3,1)}
+.env .seal{transition:opacity .4s}
+.env.open{animation:none}
+.env.open .flap{transform:scaleY(-1)}
+.env.open .seal{opacity:0}
+.tap{display:inline-block;margin-top:10px;font-style:italic;font-size:18px;color:var(--gold2);letter-spacing:.04em;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+</style>
+<section class="step on" id="s1">
+  <h1 class="script hello">For Chey</h1>
+  <p class="sub">A little letter, sealed with a kiss.</p>
+  <button class="env" id="env" aria-label="Open the envelope">
+    <svg viewBox="0 0 290 200">
+      <defs>
+        <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#ece3d2"/></linearGradient>
+        <radialGradient id="wax" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d84b5f"/><stop offset=".6" stop-color="#a3182f"/><stop offset="1" stop-color="#6c0c1d"/></radialGradient>
+      </defs>
+      <rect x="0" y="0" width="290" height="200" rx="8" fill="url(#paper)"/>
+      <path d="M0 200 L145 95 L290 200 Z" fill="#f3ecde"/>
+      <path d="M0 0 L120 110 M290 0 L170 110" stroke="#e3d7c2" stroke-width="1.2"/>
+      <rect x="3" y="3" width="284" height="194" rx="6" fill="none" stroke="#d9b45a" stroke-width="1.2" opacity=".7"/>
+      <g class="flap"><path d="M0 0 H290 L145 118 Z" fill="#f7f1e4" stroke="#e3d7c2" stroke-width="1"/></g>
+      <g class="seal" transform="translate(145 116)">
+        <path d="M0 -26 C 9 -27 14 -20 22 -18 C 28 -10 25 -2 27 6 C 22 14 16 18 10 24 C 2 26 -5 27 -12 23 C -20 19 -26 12 -26 2 C -28 -8 -22 -16 -15 -21 C -10 -25 -5 -25 0 -26 Z" fill="url(#wax)"/>
+        <circle r="17" fill="none" stroke="#7a0e20" stroke-width="1.5" opacity=".6"/>
+        <path d="M0 9 C -14 -1 -10 -13 -3 -10 C -1 -9 0 -7 0 -6 C 0 -7 1 -9 3 -10 C 10 -13 14 -1 0 9 Z" fill="#7a0e20" opacity=".8"/>
+      </g>
+    </svg>
+  </button>
+  <span class="tap">tap the seal to open</span>
+</section>
+
+<!-- step 2: the question -->
+<style>
+.card{position:relative;background:linear-gradient(160deg,#fffdf8,var(--ivory) 60%,#f3ead9);color:var(--cardink);border-radius:18px;padding:46px 26px 26px;margin-top:20px;box-shadow:0 24px 60px rgba(0,0,20,.55),inset 0 0 0 7px #fffdf8,inset 0 0 0 8px var(--gold),inset 0 0 0 12px #fffdf8,inset 0 0 0 13px rgba(217,180,90,.5)}
+.mist{position:absolute;top:-30px;width:118px;height:132px;pointer-events:none}
+.mist.l{left:-18px}.mist.r{right:-18px;transform:scaleX(-1)}
+.dear{font-style:italic;font-size:20px;color:#7b6a5c;margin:0}
+.ask{font-size:clamp(44px,10.5vw,62px);color:var(--berry);margin:4px 0 0}
+.facts{margin:20px auto 0;max-width:420px;border-top:1px solid rgba(217,180,90,.6);border-bottom:1px solid rgba(217,180,90,.6);padding:14px 0}
+.facts .ev{font-weight:700;font-size:28px;letter-spacing:.02em;color:#2b2230;line-height:1.1}
+.facts .when{font-weight:700;font-size:21px;color:var(--berry);margin-top:4px}
+.facts .loc{font-weight:700;font-size:19px;margin-top:2px}
+.facts .what{font-style:italic;font-size:17px;color:#6d5d52;margin-top:6px}
+.romance{font-family:"Great Vibes",cursive;font-size:clamp(26px,6vw,32px);color:#8a6a2a;margin:16px 0 0;line-height:1.15}
+.choices{position:relative;height:170px;margin-top:66px}
+.yes,.no{position:absolute;top:50%;border:0;border-radius:999px;font-weight:700;min-height:48px;padding:0 28px;letter-spacing:.03em;transition:transform .25s cubic-bezier(.3,1.5,.5,1),left .35s cubic-bezier(.3,1.3,.5,1),top .35s cubic-bezier(.3,1.3,.5,1)}
+.yes{left:30%;transform:translate(-50%,-50%) scale(var(--s,1));background:linear-gradient(#c0283f,#8d1427);color:#fff7ee;font-size:22px;box-shadow:0 0 0 2px #e7c776 inset,0 10px 24px rgba(141,20,39,.45);z-index:2}
+.no{left:72%;transform:translate(-50%,-50%);background:#efe7d8;color:#7b6a5c;font-size:19px;box-shadow:0 0 0 1px #d8c8ac inset}
+.bubble{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);background:#1d2547;color:#f4f1ea;font-weight:600;font-style:italic;font-size:17px;padding:8px 16px;border-radius:14px;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
+.bubble.show{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#1d2547}
+.tries{font-size:15px;font-style:italic;color:#9a8a7a;margin:0;min-height:1.4em}
+@media(max-width:480px){.mist{width:84px;height:94px;top:-22px}.mist.l{left:-12px}.mist.r{right:-12px}.card{padding:70px 18px 18px}.choices{height:150px;margin-top:54px}}
+</style>
+<section class="step" id="s2">
+  <div class="card">
+    <svg class="mist l" viewBox="0 0 118 132" aria-hidden="true"><use href="#sprig"/></svg>
+    <svg class="mist r" viewBox="0 0 118 132" aria-hidden="true"><use href="#sprig"/></svg>
+    <h2 class="script ask">Will you go on a date with me?</h2>
+    <div class="facts">
+      <div class="ev">Wunder Glow</div>
+      <div class="when">Friday, December 11 · 8:00 PM</div>
+      <div class="loc">Dade City, Florida</div>
+    </div>
+    <p class="romance">A mile of lights, and I'll still only be looking at you.</p>
+    <div class="choices" id="choices">
+      <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+      <button class="yes" id="yes">Yes</button>
+      <button class="no" id="no">No</button>
+    </div>
+    <p class="tries" id="tries"></p>
+  </div>
+</section>
+
+<!-- step 3: yes -->
+<style>
+.yay{font-size:clamp(54px,12vw,76px);color:var(--gold2);text-shadow:0 0 26px rgba(243,220,154,.4)}
+.ticket{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 84px;margin:24px auto 0;max-width:520px;text-align:left;filter:drop-shadow(0 18px 36px rgba(0,0,20,.55))}
+.tk-main{background:linear-gradient(135deg,#fffdf8,#f6ecd8);color:#2b2230;border-radius:14px 0 0 14px;padding:20px 18px 18px 24px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 0 5px #fffdf8,inset 0 0 0 6px var(--gold);-webkit-mask:radial-gradient(circle at 100% 0,transparent 12px,#000 13px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 12px,#000 13px) bottom/100% 51% no-repeat;mask:radial-gradient(circle at 100% 0,transparent 12px,#000 13px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 12px,#000 13px) bottom/100% 51% no-repeat}
+.tk-stub{background:linear-gradient(#b0203a,#7d1022);color:#f7e6c0;border-radius:0 14px 14px 0;border-left:2px dashed var(--gold2);display:grid;place-items:center;font-family:"Great Vibes",cursive;font-size:21px;line-height:1;padding:8px 0;writing-mode:vertical-rl;white-space:nowrap}
+.tk-main small{display:block;font-weight:700;font-size:13px;letter-spacing:.08em;color:#8a6a2a;white-space:nowrap}
+.tk-main h3{margin:2px 0 6px;font:400 44px/1 "Great Vibes",cursive;color:var(--berry)}
+.tk-row{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:700;font-size:19px}
+.tk-row span{white-space:nowrap}
+.tk-picks{margin:8px 0 0;font-size:16px;font-style:italic;color:#6d5d52;min-height:1.3em}
+.countlbl{margin:22px 0 0;color:var(--soft);font-style:italic}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:8px auto 0}
+.count div{background:rgba(255,255,255,.07);border:1px solid rgba(243,220,154,.3);border-radius:14px;padding:8px 4px;backdrop-filter:blur(4px)}
+.count b{display:block;font-size:clamp(30px,8vw,40px);font-weight:600;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1.1}
+.count span{font-size:15px;color:var(--soft)}
+</style>
+<section class="step" id="s3">
+  <h1 class="script yay">It's a date</h1>
+  <p class="sub">I was hoping you'd say that.</p>
+  <div class="ticket" aria-label="Your ticket">
+    <div class="tk-main">
+      <small>ADMIT TWO · CHEY &amp; VAUGHN</small>
+      <h3>Wunder Glow</h3>
+      <div class="tk-row"><span>Friday, Dec 11</span><span>8:00 PM</span><span>Dade City, FL</span></div>
+    </div>
+    <div class="tk-stub">Our First December</div>
+  </div>
+  <p class="countlbl">until our night under the lights</p>
+  <div class="count">
+    <div><b id="cd">0</b><span>days</span></div><div><b id="ch">0</b><span>hours</span></div><div><b id="cm">0</b><span>minutes</span></div><div><b id="cs">0</b><span>seconds</span></div>
+  </div>
+</section>
+
+<!-- step 4: planning -->
+<style>
+.plan{margin-top:30px;text-align:left;background:rgba(10,20,48,.55);border:1px solid rgba(243,220,154,.28);border-radius:20px;padding:20px 18px;backdrop-filter:blur(6px)}
+.plan h4{margin:0 0 6px;font:400 36px/1 "Great Vibes",cursive;color:var(--gold2)}
+.plan p{margin:0 0 10px;color:var(--soft);font-size:18px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(243,220,154,.45);background:transparent;font-weight:600;font-size:18px}
+.chip[aria-pressed=true]{background:linear-gradient(#f3dc9a,#d9b45a);color:#2b1d05;border-color:transparent}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:0;font-size:18px;letter-spacing:.02em}
+.btn.red{background:linear-gradient(#c0283f,#8d1427);color:#fff7ee;box-shadow:0 0 0 2px #e7c776 inset}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(243,220,154,.5)}
+.copied{min-height:1.4em;color:var(--gold2);font-style:italic;margin:10px 0 0}
+#s4 .sub,#s4 .sign{text-shadow:0 1px 3px rgba(5,10,30,.9),0 0 14px rgba(5,10,30,.8)}
+#s4 .sub{color:#fff}
+.sign{margin-top:26px;font:400 40px/1.1 "Great Vibes",cursive;color:var(--gold2)}
+</style>
+<section class="step" id="s4">
+  <p class="sign">until Friday, angel</p>
+</section>
+</main>
+
+<!-- mistletoe sprig, used in both card corners -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c27a"/><stop offset=".55" stop-color="#6f8f45"/><stop offset="1" stop-color="#4b6a2c"/></linearGradient>
+    <linearGradient id="leaf2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd38c"/><stop offset=".6" stop-color="#7c9c50"/><stop offset="1" stop-color="#557636"/></linearGradient>
+    <radialGradient id="berry" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f1e6"/><stop offset="1" stop-color="#c9c6b4"/></radialGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0354c"/><stop offset="1" stop-color="#7d1022"/></linearGradient>
+    <g id="sprig">
+      <path d="M30 22 C 42 48, 52 70, 66 104" stroke="#6b7f3c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M44 52 C 30 60, 22 74, 26 92" stroke="#6b7f3c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M52 70 C 68 74, 82 86, 86 104" stroke="#6b7f3c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M44 52 C 18 46, 6 58, 4 74 C 20 74, 36 66, 44 52 Z" fill="url(#leaf)"/>
+      <path d="M44 52 C 52 30, 70 24, 84 28 C 80 42, 66 54, 44 52 Z" fill="url(#leaf2)"/>
+      <path d="M26 92 C 6 96, 0 114, 6 126 C 20 118, 30 106, 26 92 Z" fill="url(#leaf2)"/>
+      <path d="M26 92 C 34 108, 48 116, 58 116 C 56 104, 44 92, 26 92 Z" fill="url(#leaf)"/>
+      <path d="M86 104 C 102 96, 116 102, 118 116 C 104 120, 92 114, 86 104 Z" fill="url(#leaf2)"/>
+      <path d="M86 104 C 80 118, 84 128, 92 132 C 98 122, 96 112, 86 104 Z" fill="url(#leaf)"/>
+      <path d="M44 52 C 28 60, 16 66, 4 74 M44 52 C 60 40, 72 32, 84 28" stroke="#d8e6b5" stroke-width=".8" opacity=".6" fill="none"/>
+      <g><circle cx="48" cy="58" r="5.5" fill="url(#berry)"/><circle cx="56" cy="62" r="5" fill="url(#berry)"/><circle cx="50" cy="66" r="4.6" fill="url(#berry)"/><circle cx="28" cy="96" r="5" fill="url(#berry)"/><circle cx="35" cy="99" r="4.4" fill="url(#berry)"/><circle cx="88" cy="108" r="5" fill="url(#berry)"/><circle cx="95" cy="110" r="4.2" fill="url(#berry)"/></g>
+      <g transform="translate(30 20)">
+        <path d="M0 0 C -14 -16, -30 -10, -22 2 C -16 10, -6 6, 0 0 Z" fill="url(#velvet)"/>
+        <path d="M0 0 C 14 -16, 30 -10, 22 2 C 16 10, 6 6, 0 0 Z" fill="url(#velvet)"/>
+        <path d="M-2 2 C -8 14, -12 22, -10 30 L -4 26 L 0 32 C 2 22, 2 12, 2 2 Z" fill="#9e1a2f"/>
+        <path d="M2 2 C 8 14, 14 20, 16 28 L 10 26 L 8 32 C 4 22, 2 12, 0 2 Z" fill="#8d1427"/>
+        <ellipse cx="0" cy="1" rx="5" ry="4.5" fill="#b8243b"/>
+        <path d="M-20 -4 C -16 -8, -10 -8, -6 -4" stroke="#f08a9a" stroke-width="1.2" fill="none" opacity=".6"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- soft bell sounds, only after a tap ---------- */
+let ac = null;
+const bell = (freq, when = 0, vol = .1) => {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + when;
+    [1, 2.76, 5.4].forEach((m, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = freq * m;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol / (i + 1), t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8 / (i + 1));
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2);
+    });
+  } catch (e) {}
+};
+const NOTES = [523, 587, 659, 784, 880, 988, 1047];
+
+/* ---------- real-looking glass bulbs on a twisted wire ---------- */
+const BULBS = [['#ff2a3c', '#ffb3ba'], ['#ffb21f', '#fff0b0'], ['#18c45a', '#b8ffd0'], ['#2f8cff', '#cfe6ff'], ['#ff5fd2', '#ffd3f4'], ['#fff3d6', '#ffffff']];
+const lightSvg = $('lights');
+let bulbState = [];
+function drawLights() {
+  const W = lightSvg.clientWidth || innerWidth, H = 96, gap = W < 500 ? 58 : 74, n = Math.max(5, Math.round(W / gap)), step = W / n;
+  lightSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const sag = i => 14 + 16 * Math.sin(Math.PI * ((i % 1) || 0));
+  let wire = `M -10 14`, wire2 = `M -10 16`;
+  for (let i = 0; i <= n; i++) { const x = i * step; wire += ` Q ${x - step / 2} 46 ${x} 14`; wire2 += ` Q ${x - step / 2} 42 ${x} 16`; }
+  let defs = '<defs><filter id="bloom" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="9"/></filter>';
+  BULBS.forEach((c, k) => { defs += `<radialGradient id="g${k}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="${c[1]}"/><stop offset=".6" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[0]}" stop-opacity=".75"/></radialGradient>`; });
+  defs += '<linearGradient id="sock" x1="0" x2="1"><stop offset="0" stop-color="#0d2416"/><stop offset=".45" stop-color="#2f5a3c"/><stop offset="1" stop-color="#0d2416"/></linearGradient></defs>';
+  let html = defs + `<path d="${wire}" stroke="#0f2a1a" stroke-width="3" fill="none"/><path d="${wire2}" stroke="#1d4029" stroke-width="2" fill="none" stroke-dasharray="6 5"/>`;
+  if (bulbState.length !== n) bulbState = Array.from({ length: n }, (_, i) => i % BULBS.length);
+  for (let i = 0; i < n; i++) {
+    const x = (i + .5) * step, y = 30 + (i % 2) * 3, rot = (i % 2 ? 1 : -1) * (6 + (i * 7) % 8), k = bulbState[i], c = BULBS[k];
+    html += `<g class="bulb" data-i="${i}" transform="translate(${x} ${y}) rotate(${rot})">
+      <ellipse class="halo" cx="0" cy="26" rx="22" ry="26" fill="${c[0]}" opacity=".8" filter="url(#bloom)" style="animation-delay:${(i * .53) % 3.2}s"/>
+      <rect x="-5.5" y="-4" width="11" height="14" rx="2" fill="url(#sock)"/>
+      <path d="M-5.5 0 H5.5 M-5.5 4 H5.5 M-5.5 8 H5.5" stroke="#081a0f" stroke-width="1"/>
+      <path class="glass" d="M0 9 C -8 11 -11 22 -9 31 C -7 39 -3 44 0 45 C 3 44 7 39 9 31 C 11 22 8 11 0 9 Z" fill="url(#g${k})"/>
+      <path d="M-4 15 C -7 20 -7 28 -5 33" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none"/>
+      <path d="M0 9 C 2 22 1 34 0 45" stroke="rgba(255,255,255,.18)" stroke-width="1" fill="none"/>
+    </g>`;
+  }
+  lightSvg.innerHTML = html;
+}
+drawLights();
+new ResizeObserver(drawLights).observe(lightSvg);
+lightSvg.addEventListener('click', e => {
+  const g = e.target.closest('.bulb'); if (!g) return;
+  const i = +g.dataset.i; bulbState[i] = (bulbState[i] + 1) % BULBS.length; drawLights();
+  bell(NOTES[i % NOTES.length], 0, .07);
+});
+
+/* ---------- six-armed snowflake sprites ---------- */
+const flakeSprites = [0, 1, 2, 3].map(v => {
+  const c = document.createElement('canvas'), s = 64; c.width = c.height = s;
+  const g = c.getContext('2d'); g.translate(s / 2, s / 2);
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; g.shadowColor = 'rgba(200,225,255,.9)'; g.shadowBlur = 3;
+  const R = 26;
+  for (let a = 0; a < 6; a++) {
+    g.save(); g.rotate(a * Math.PI / 3);
+    g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R); g.stroke();
+    g.lineWidth = 1.8;
+    const br = [[.35, .32 + v * .05], [.6, .26 - v * .03], [.82, .14]];
+    for (const [t, l] of br) { g.beginPath(); g.moveTo(0, -R * t); g.lineTo(-R * l, -R * (t + l * .9)); g.moveTo(0, -R * t); g.lineTo(R * l, -R * (t + l * .9)); g.stroke(); }
+    if (v % 2) { g.beginPath(); g.moveTo(-4, -R * .2); g.lineTo(0, -R * .12); g.lineTo(4, -R * .2); g.stroke(); }
+    g.restore();
+  }
+  g.lineWidth = 1.6; g.beginPath(); for (let a = 0; a <= 6; a++) { const t = a * Math.PI / 3; g[a ? 'lineTo' : 'moveTo'](Math.sin(t) * 6, -Math.cos(t) * 6); } g.stroke();
+  return c;
+});
+
+/* ---------- sky: stars; snow: falling flakes ---------- */
+const sky = $('sky'), kx = sky.getContext('2d'), snow = $('snow'), sx = snow.getContext('2d'), fx = $('fx'), fc = fx.getContext('2d');
+let SW = 0, SH = 0, D = 1;
+const stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * .7, r: .3 + Math.random() * 1.2, p: Math.random() * 6.28, s: .5 + Math.random() * 2 }));
+const size = () => { D = Math.min(2, devicePixelRatio || 1); SW = innerWidth; SH = innerHeight; for (const [c, x] of [[sky, kx], [snow, sx], [fx, fc]]) { c.width = SW * D; c.height = SH * D; x.setTransform(D, 0, 0, D, 0, 0); } };
+addEventListener('resize', size); size();
+const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), a: Math.random() * 6.28, va: (Math.random() - .5) * .8, w: Math.random() * 6.28, v: Math.floor(Math.random() * 4) }));
+
+const bits = [];
+const burst = (x, y, n = 80, gold = false) => {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, sp = 3 + Math.random() * 8, kind = i % 3;
+    bits.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2, kind, v: i % 4, s: 12 + Math.random() * 18, c: gold || kind === 2 ? '#f3dc9a' : '#ff8ea0', life: 1 });
+  }
+};
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const T = now / 1000;
+  kx.clearRect(0, 0, SW, SH); kx.fillStyle = '#fff';
+  for (const s of stars) { kx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(T * s.s + s.p)) * (reduce ? 0 + 1 : 1); kx.beginPath(); kx.arc(s.x * SW, s.y * SH, s.r, 0, 6.28); kx.fill(); }
+  sx.clearRect(0, 0, SW, SH);
+  for (const f of flakes) {
+    const size = 6 + f.z * 20;
+    if (!reduce) { f.y += (.025 + f.z * .06) * dt; f.w += dt * .8; f.x += Math.sin(f.w) * .0006; f.a += f.va * dt; if (f.y > 1.05) { f.y = -.05; f.x = Math.random(); } }
+    sx.globalAlpha = .45 + f.z * .5;
+    sx.save(); sx.translate(f.x * SW, f.y * SH); sx.rotate(f.a); sx.drawImage(flakeSprites[f.v], -size / 2, -size / 2, size, size); sx.restore();
+  }
+  fc.clearRect(0, 0, SW, SH);
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i];
+    b.vy += 14 * dt; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life -= dt * .32;
+    if (b.life <= 0 || b.y > SH + 40) { bits.splice(i, 1); continue; }
+    fc.save(); fc.globalAlpha = Math.min(1, b.life * 2); fc.translate(b.x, b.y); fc.rotate(b.r);
+    if (b.kind === 0) fc.drawImage(flakeSprites[b.v], -b.s / 2, -b.s / 2, b.s, b.s);
+    else if (b.kind === 1) { fc.fillStyle = b.c; fc.font = `${b.s}px Georgia, serif`; fc.textAlign = 'center'; fc.fillText('♥', 0, b.s / 3); }
+    else { fc.fillStyle = b.c; fc.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? b.s * .12 : b.s * .4, t = k * Math.PI / 4; fc.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } fc.fill(); }
+    fc.restore();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- steps ---------- */
+const show = (...ids) => document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', ids.includes(s.id)));
+$('env').addEventListener('click', () => {
+  const e = $('env'); if (e.classList.contains('open')) return;
+  e.classList.add('open');
+  const r = e.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height * .55, 50, true);
+  [0, .14, .28, .42].forEach((t, i) => bell(NOTES[[0, 2, 4, 6][i]], t));
+  setTimeout(() => { show('s2'); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }, 1000);
+});
+
+/* ---------- the No button that will not be clicked ---------- */
+const LINES = [
+  'Option not available',
+  'Error 404: "no" not found',
+  'That button is on the naughty list',
+  "Santa's elves removed this option",
+  'Nice try',
+  'The reindeer voted. It was unanimous.',
+  '"No" is sold out for the season',
+  'Hmm, your finger slipped',
+  'Not under the mistletoe',
+  "Okay fine, you win: it's a yes"
+];
+let tries = 0, bubbleT = null;
+const noBtn = $('no'), yesBtn = $('yes'), bubble = $('bubble');
+const dodge = e => {
+  if (noBtn.dataset.turned) return;
+  if (e) e.preventDefault();
+  tries++;
+  bubble.textContent = LINES[Math.min(tries - 1, LINES.length - 1)];
+  bubble.classList.add('show'); clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.remove('show'), 1900);
+  const s = Math.min(1.8, 1 + tries * .1);
+  yesBtn.style.setProperty('--s', s.toFixed(2));
+  let x, y;
+  do { x = 12 + Math.random() * 76; y = 20 + Math.random() * 62; } while (Math.abs(x - 30) < 34 && Math.abs(y - 50) < 36);
+  noBtn.style.left = x + '%'; noBtn.style.top = y + '%';
+  noBtn.style.transform = `translate(-50%,-50%) rotate(${(Math.random() - .5) * 24}deg) scale(${Math.max(.62, 1 - tries * .05)})`;
+  bell(330 - tries * 12, 0, .05);
+  $('tries').textContent = tries > 2 ? `Attempts at "no": ${tries}. Size of "yes": ${Math.round(s * 100)}%` : '';
+  if (tries >= LINES.length) {
+    noBtn.dataset.turned = '1'; noBtn.textContent = 'Yes, obviously';
+    Object.assign(noBtn.style, { background: 'linear-gradient(#c0283f,#8d1427)', color: '#fff7ee', boxShadow: '0 0 0 2px #e7c776 inset', transform: 'translate(-50%,-50%)' });
+  }
+};
+noBtn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(); });
+noBtn.addEventListener('pointerdown', e => { if (!noBtn.dataset.turned) dodge(e); });
+noBtn.addEventListener('click', e => { if (noBtn.dataset.turned) sayYes(e); else dodge(e); });
+yesBtn.addEventListener('click', e => sayYes(e));
+
+/* ---------- yes ---------- */
+const DATE = new Date('2026-12-11T20:00:00-05:00');
+let timer = null;
+function sayYes(e) {
+  const r = (e && e.currentTarget || yesBtn).getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 130);
+  setTimeout(() => burst(SW * .2, SH * .3, 50, true), 350);
+  setTimeout(() => burst(SW * .8, SH * .3, 50, true), 600);
+  [0, .16, .32, .48, .64, .96].forEach((t, i) => bell(NOTES[[0, 2, 4, 6, 4, 6][i]], t, .12));
+  show('s3', 's4');
+  scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  countdown(); clearInterval(timer); timer = setInterval(countdown, 1000);
+}
+function countdown() {
+  let ms = Math.max(0, DATE - new Date());
+  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+  const m = Math.floor(ms / 6e4); ms -= m * 6e4;
+  $('cd').textContent = d; $('ch').textContent = h; $('cm').textContent = m; $('cs').textContent = Math.floor(ms / 1000);
+}
+
+/* ---------- planner chips feed the ticket ---------- */
+const picks = () => { const get = g => [...document.querySelectorAll(`[data-group=${g}] .chip[aria-pressed=true]`)].map(b => b.textContent); return { cocoa: get('cocoa'), vibe: get('vibe'), todo: get('todo') }; };
+const paint = () => {
+  const p = picks(), parts = ['Cocoa: ' + (p.cocoa.length ? p.cocoa.join(', ') : 'awaiting your expert opinion')];
+  if (p.vibe.length) parts.push('Vibe: ' + p.vibe[0]);
+  if (p.todo.length) parts.push('Must-dos: ' + p.todo.join(', '));
+  $('tkPicks').textContent = parts.join(' · ');
+};
+document.querySelectorAll('.chips').forEach(group => group.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  if (group.hasAttribute('data-single')) group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', String(on));
+  if (on) { const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 8, true); bell(NOTES[Math.floor(Math.random() * NOTES.length)], 0, .05); }
+  paint();
+}));
+
+}
+</script>
+</body>
+</html>
